@@ -1089,7 +1089,7 @@ button{font:inherit;color:var(--sat-text);background:none;border:0;cursor:pointe
 <body class="sat">
 <div class="app">
 <header class="top">
-<a class="home" href="https://saturdaylim.github.io/saturday-services/" aria-label="Saturday Services home" title="Home"><img src="logo.png" alt=""></a>
+<a class="home" href="#films" aria-label="Back to Films" title="Films"><img src="logo.png" alt=""></a>
 <div><h1 class="sat-h1">With Gratitude</h1><p class="date">1 May 2026</p></div>
 <button id="sw" class="sw" type="button" role="switch" aria-checked="false" aria-label="Dark mode" title="Light / dark">
 <svg viewBox="0 0 236 118" width="64" height="32" aria-hidden="true">
@@ -1296,6 +1296,8 @@ tabBtns.forEach((b,i)=>b.onclick=()=>{
   if(id==='music')selectPl(curPl<0?DEFPL:curPl);
   else if(id==='photos')showSet(curSet<0?0:curSet);
   else{const p=panels[i];(p.querySelector('.item[aria-pressed=true]')||p.querySelector('.item')).click()}});
+/* the logo goes back to the first film, on the Films tab */
+$('.home').addEventListener('click',e=>{e.preventDefault();tabBtns[0].click();const f=$('#films .item')||$('.panel .item');if(f)f.click();$('.lists').scrollTop=0});
 /* up and down arrows walk the vertical menu of the open tab */
 addEventListener('keydown',e=>{
   if(e.key!=='ArrowUp'&&e.key!=='ArrowDown')return;

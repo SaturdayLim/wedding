@@ -1019,6 +1019,7 @@ button{font:inherit;color:var(--sat-text);background:none;border:0;cursor:pointe
 .cf.drag{cursor:grabbing}
 .slide{position:absolute;left:50%;top:50%;border-radius:8px;overflow:hidden;will-change:transform;box-shadow:0 8px 24px rgba(0,0,0,.35)}
 .slide img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none;transition:transform .6s cubic-bezier(.2,.8,.2,1)}
+.slide{background:var(--sat-well)}
 .slide.mid{cursor:pointer}
 .cf:not(.drag):hover .mid img{transform:scale(1.08)}
 .cf:not(.drag):hover .mid .shine{animation:sweep .9s ease}
@@ -1215,8 +1216,11 @@ const selectPl=i=>{
 $$('#music .hd').forEach(b=>b.onclick=()=>selectPl(+b.dataset.pl));
 
 /* coverflow carousel: drag, magnetic centre, velocity skew, loops */
+/* windowed loading: only slides near the centre keep their picture in memory.
+   CAROUSEL_VISIBLE = slides that can be seen either side of the centre, CAROUSEL_BUFFER = extra slides kept ready beyond that */
+const CAROUSEL_VISIBLE=2,CAROUSEL_BUFFER=2;
 const cf=$('.cf');let slides=[],N=1;
-let lastMid=-1,AR=[];
+let lastMid=-1,AR=[],IM=[];
 let pos=0,target=0,vel=0,dragging=false,raf=0,lastT=0,moved=0,startX=0,startPos=0,lastX=0,lastMove=0,downSlide=null;
 const wrap=(x,n)=>((x%n)+n)%n;
 const idx=()=>Math.round(wrap(pos,N))%N;
@@ -1225,13 +1229,19 @@ const buildSlides=items=>{
   cf.innerHTML=items.map(p=>'<div class="slide'+(p.cls||'')+'" data-name="'+ent(p.name)+'" data-sub="'+ent(p.sub)+'" data-href="'+ent(p.href)+'" data-lbl="'+ent(p.lbl)+'"'+(p.uri?' data-uri="'+ent(p.uri)+'"':'')+(p.ar?' data-ar="'+p.ar+'"':'')+'>'+p.html+'<i class="shine"></i></div>').join('');
   slides=$$('.slide');N=slides.length;AR=slides.map(()=>1.5);pos=target=0;vel=0;lastMid=-1;
   cf.classList.remove('swap');void cf.offsetWidth;cf.classList.add('swap');
-  slides.forEach((s,i)=>{if(s.dataset.ar){AR[i]=+s.dataset.ar;return}const im=s.querySelector('img');const f=()=>{if(im.naturalWidth)AR[i]=im.naturalWidth/im.naturalHeight;layout()};if(im.complete)f();else im.addEventListener('load',f)});
+  IM=slides.map(s=>s.querySelector('img'));
+  slides.forEach((s,i)=>{const im=IM[i];if(im){im.dataset.src=im.getAttribute('src');im.removeAttribute('src');im.decoding='async'}
+    if(s.dataset.ar)AR[i]=+s.dataset.ar;else if(im)im.addEventListener('load',()=>{if(im.naturalWidth){AR[i]=im.naturalWidth/im.naturalHeight;layout()}})});
   layout();setTimeout(layout,450)};
 addEventListener('resize',()=>layout());
 function layout(){
   const step=cf.clientWidth*0.36,sk=reduce?0:clamp(-vel*1000*3,-14,14),mid=idx();
   slides.forEach((s,i)=>{
     let d=wrap(i-pos+N/2,N)-N/2;const a=Math.abs(d);
+    const near=a<=CAROUSEL_VISIBLE+CAROUSEL_BUFFER,im=IM[i];
+    if(im){const has=im.hasAttribute('src');if(near&&!has)im.setAttribute('src',im.dataset.src);else if(!near&&has)im.removeAttribute('src')}
+    if(!near){if(s.style.display!=='none'){s.style.display='none';s.classList.remove('mid')}return}
+    if(s.style.display==='none')s.style.display='';
     const f=fit(i);s.style.width=f[0]+'px';s.style.height=f[1]+'px';
     s.style.transform='translate(-50%,-50%) translateX('+d*step+'px) scale('+(1-Math.min(a,2.5)*0.14)+') skewX('+sk+'deg)';
     s.style.opacity=a>2.2?0:1-a*0.18;s.style.zIndex=100-Math.round(a*10);

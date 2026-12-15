@@ -1028,6 +1028,9 @@ button{font:inherit;color:var(--sat-text);background:none;border:0;cursor:pointe
 .sg.playing{background:var(--sat-accent-soft)}
 .song .out{position:absolute;right:0;top:0}
 .row{display:grid;grid-template-columns:minmax(0,1fr) 48px;align-items:center}
+.lists{padding:8px 8px 0}
+.node:not(.on) .car{display:none}
+.node:not(.on){padding-bottom:8px}
 /* selection: recessed, scrolls inside */
 .dock{display:grid;grid-template-rows:auto minmax(0,1fr);gap:16px;min-height:0;padding:24px;border-radius:32px;background:var(--sat-well);box-shadow:inset 0 3px 10px rgba(0,0,0,.28);text-align:left}
 .tabs{display:flex;gap:4px;background:var(--sat-solid-2);border-radius:8px;padding:4px}
@@ -1178,7 +1181,7 @@ const selectPl=i=>{
   curPl=i;curKey='pl'+i;leaveVideo();spStop();setWin(LAND);showView(mw);
   const p=PLS[i];mwBg.src=p.cover;mwCv.src=p.cover;mw.setAttribute('aria-label','Play '+p.title);
   ttl.textContent=p.title;sub.textContent=p.sub;setOut(p.url,'Open '+p.title+' on Spotify');
-  $$('#music .node').forEach(n=>n.classList.toggle('on',+n.dataset.pl===i));$$('.sg.playing').forEach(x=>x.classList.remove('playing'))};
+  $$('#music .node').forEach(n=>n.classList.toggle('on',+n.dataset.pl===i));$$('.sg.playing').forEach(x=>x.classList.remove('playing'));const nn=$('#music .node.on');if(nn)nn.scrollIntoView({block:'nearest'})};
 mw.onclick=e=>{if(e.target.closest('#sph'))return;const p=PLS[curPl];playUri(p.uri,p.url)};
 mw.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();mw.click()}};
 $$('#music .hd').forEach(b=>b.onclick=()=>selectPl(+b.dataset.pl));
@@ -1196,7 +1199,7 @@ const showPh=(s,j)=>{
   const p=SETS[s].ph[j];pvFg.src=p[1];pvBg.src=p[1];pv.href=p[2];pv.setAttribute('aria-label','Open this photo in the gallery');
   ttl.textContent=SETS[s].n;sub.textContent='Photo '+(j+1)+' of '+SETS[s].ph.length;setOut(p[2],'Open this photo in the gallery');
   $$('#photos .node').forEach(n=>n.classList.toggle('on',+n.dataset.set===s));
-  $$('#photos .ph').forEach(x=>x.classList.toggle('sel',+x.dataset.set===s&&+x.dataset.j===j))};
+  $$('#photos .ph').forEach(x=>x.classList.toggle('sel',+x.dataset.set===s&&+x.dataset.j===j));const nn=$('#photos .node.on');if(nn)nn.scrollIntoView({block:'nearest'})};
 $$('#photos .ph').forEach(b=>b.onclick=()=>showPh(+b.dataset.set,+b.dataset.j));
 $$('#photos .hd').forEach(b=>b.onclick=()=>showPh(+b.dataset.set,0));
 

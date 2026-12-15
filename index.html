@@ -924,8 +924,8 @@ button{font:inherit;color:var(--sat-text);background:none;border:0;cursor:pointe
 @media (max-height:760px){.top .msg{display:none}.dock .msg{display:block;margin:16px 0 0;order:2}}
 /* spotlight: raised, fixed */
 .stage{display:grid;gap:8px}
-.window{--r:1.7778;--h:clamp(140px,25dvh,240px);position:relative;justify-self:center;height:var(--h);width:min(100%,calc(var(--h)*var(--r)));border-radius:24px;overflow:hidden;background:var(--sat-well);box-shadow:var(--sat-shadow-lg);transition:width .4s cubic-bezier(.2,.8,.2,1),height .4s cubic-bezier(.2,.8,.2,1)}
-.window.tall{--r:.5625;--h:clamp(200px,36dvh,360px)}
+.window{--r:1.7778;--h:clamp(140px,25dvh,240px);position:relative;justify-self:center;width:min(100%,calc(var(--h)*var(--r)));aspect-ratio:var(--r);border-radius:24px;overflow:hidden;background:var(--sat-well);box-shadow:var(--sat-shadow-lg);transition:width .4s cubic-bezier(.2,.8,.2,1)}
+.window.tall{--h:clamp(200px,36dvh,360px)}
 .window>div{position:absolute;inset:0}
 .window img{width:100%;height:100%;border:0;object-fit:cover;display:block}
 #poster{position:absolute;inset:0}
@@ -938,7 +938,18 @@ button{font:inherit;color:var(--sat-text);background:none;border:0;cursor:pointe
 @keyframes ring{from{box-shadow:0 8px 24px rgba(0,0,0,.3),0 0 0 0 rgba(250,247,242,.55)}to{box-shadow:0 8px 24px rgba(0,0,0,.3),0 0 0 22px rgba(250,247,242,0)}}
 /* video: YouTube's own chrome is cropped away and replaced by our controls */
 .yt{position:absolute;inset:0;overflow:hidden;background:#000}
+.yt{--a:1.7778}
+.vbox{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:100%;aspect-ratio:var(--a);overflow:hidden}
 .yt iframe{position:absolute;left:0;top:-72px;width:100%;height:calc(100% + 144px);border:0;pointer-events:none}
+.yt.baked .vbox{container-type:size}
+.yt.baked iframe{width:calc(100cqh*1.7778);left:50%;margin-left:calc(100cqh*-0.88889)}
+#poster.fs{position:fixed;inset:0;z-index:1000;width:100vw;height:100dvh}
+.yt:fullscreen{width:100vw;height:100dvh}
+.yt:fullscreen .vbox,.yt.fs .vbox{width:min(100vw,calc(100dvh*var(--a)))}
+.yt:fullscreen .ctl,.yt.fs .ctl{left:max(16px,env(safe-area-inset-left))!important;right:max(16px,env(safe-area-inset-right))!important;bottom:max(16px,env(safe-area-inset-bottom))!important}
+.ctl svg.st{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.window>.mw{position:absolute;inset:0}
+.yt:fullscreen #tm,.yt.fs #tm{display:inline!important}
 .shield{position:absolute;inset:0;z-index:2;cursor:pointer}
 .ctl{position:absolute;left:8px;right:8px;bottom:8px;z-index:3;display:flex;align-items:center;gap:8px;height:40px;padding:0 4px;border-radius:16px;background:rgba(16,21,18,.72);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);color:#FAF7F2;transition:opacity .3s,transform .3s}
 .ctl.off{opacity:0;transform:translateY(8px);pointer-events:none}
@@ -952,6 +963,7 @@ button{font:inherit;color:var(--sat-text);background:none;border:0;cursor:pointe
 .ctl input::-moz-range-thumb{width:14px;height:14px;border:0;border-radius:50%;background:#FAF7F2}
 .ctl #tm{flex:none;font-size:.75rem;font-variant-numeric:tabular-nums;padding-right:8px}
 .window.tall #tm{display:none}
+.window.tall .yt .ctl #seek{min-width:0}
 .window.tall .ctl{left:4px;right:4px;bottom:4px;gap:0}
 /* photos: hover sweep instead of a button */
 .shine{position:absolute;inset:0;pointer-events:none;background:linear-gradient(in oklch 100deg,transparent 34%,rgba(255,255,255,.4) 50%,transparent 66%);transform:translateX(-130%)}
@@ -963,23 +975,26 @@ button{font:inherit;color:var(--sat-text);background:none;border:0;cursor:pointe
 .slide.mid{cursor:pointer}
 .cf:not(.drag):hover .mid img{transform:scale(1.08)}
 .cf:not(.drag):hover .mid .shine{animation:sweep .9s ease}
-.pw{cursor:pointer}
-.pw img{transform:scale(1.02);transition:transform .6s cubic-bezier(.2,.8,.2,1)}
-.pw:hover img{transform:scale(1.09)}
-.pw:hover .shine{animation:sweep .9s ease}
-.pw a{position:absolute;inset:0;display:block}
-.info{display:grid;align-content:center;min-height:96px}
+.mw{display:grid;place-items:center;background:linear-gradient(in oklch 135deg,var(--sat-accent-fill),var(--sat-solid-2));overflow:hidden;cursor:pointer;text-decoration:none}
+.mw .big{display:grid;place-items:center;width:96px;height:96px;border-radius:50%;background:rgba(250,247,242,.94);color:var(--sat-mark);box-shadow:0 8px 24px rgba(0,0,0,.3);animation:ring 2.4s ease-out infinite;transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+.mw .big svg{width:44px;height:44px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.mw:hover .big{transform:scale(1.12) rotate(-6deg)}
+.mw:hover .shine{animation:sweep .9s ease}
+.mw:focus-visible{outline:2px solid var(--sat-focus);outline-offset:-4px}
+.info{display:grid;align-content:center}
 .info .t{font-family:var(--sat-font-display);font-size:1.625rem;font-weight:var(--sat-font-display-weight);line-height:1.2}
 .info .s{color:var(--sat-muted);font-size:.875rem}
-.tl{position:relative;height:48px;margin-top:4px}
-.tl .rail{position:absolute;left:14px;right:14px;top:50%;height:2px;margin-top:-1px;background:var(--sat-line-strong);border-radius:1px}
-.tl .ticks{position:absolute;left:14px;right:14px;top:50%}
-.tl .ticks i{position:absolute;top:-3px;width:6px;height:6px;margin-left:-3px;border-radius:50%;background:var(--sat-muted)}
-.tl input{position:absolute;inset:0;width:100%;height:48px;margin:0;background:transparent;-webkit-appearance:none;appearance:none;cursor:grab}
+.tl{position:relative;height:64px;margin-top:0}
+.tl .rail{position:absolute;left:14px;right:14px;top:44px;height:2px;margin-top:-1px;background:var(--sat-line-strong);border-radius:1px}
+.tl .ticks{position:absolute;left:14px;right:14px;top:0;height:64px;pointer-events:none}
+.tl .ticks i{position:absolute;top:0;width:20px;height:20px;margin-left:-10px;display:grid;place-items:center;color:var(--sat-muted);opacity:.7;transition:transform .3s cubic-bezier(.2,.8,.2,1),color .25s,opacity .25s}
+.tl .ticks i svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.tl .ticks i.on{color:var(--sat-text);opacity:1;transform:translateY(-2px) scale(1.25)}
+.tl input{position:absolute;inset:0;width:100%;height:64px;margin:0;background:transparent;-webkit-appearance:none;appearance:none;cursor:grab}
 .tl input:focus-visible{outline:2px solid var(--sat-focus);outline-offset:2px;border-radius:8px}
-.tl input::-webkit-slider-runnable-track{background:transparent;height:48px}
-.tl input::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;margin-top:10px;border-radius:50%;background:var(--sat-accent-fill);border:3px solid var(--sat-solid-2);box-shadow:var(--sat-shadow)}
-.tl input::-moz-range-track{background:transparent;height:48px}
+.tl input::-webkit-slider-runnable-track{background:transparent;height:64px}
+.tl input::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;margin-top:30px;border-radius:50%;background:var(--sat-accent-fill);border:3px solid var(--sat-solid-2);box-shadow:var(--sat-shadow)}
+.tl input::-moz-range-track{background:transparent;height:64px}
 .tl input::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:var(--sat-accent-fill);border:3px solid var(--sat-solid-2);box-shadow:var(--sat-shadow)}
 /* selection: recessed, scrolls inside */
 .dock{display:grid;grid-template-rows:auto minmax(0,1fr);gap:16px;min-height:0;padding:24px;border-radius:32px;background:var(--sat-well);box-shadow:inset 0 3px 10px rgba(0,0,0,.28);text-align:left}
@@ -995,12 +1010,19 @@ button{font:inherit;color:var(--sat-text);background:none;border:0;cursor:pointe
 .item:hover{background:var(--sat-hover)}.item:active{transform:scale(.98)}
 .item .pic{display:block;aspect-ratio:16/9;border-radius:4px;overflow:hidden;background:var(--sat-well)}
 .item .pic img{width:100%;height:100%;object-fit:cover;display:block}
-img[src="prewed.jpg"]{object-position:50% 46%}
+.item .pic.ico{display:grid;place-items:center;background:linear-gradient(in oklch 135deg,var(--sat-accent-fill),var(--sat-solid-2));color:var(--sat-mark)}
+.item .pic.ico svg{width:32px;height:32px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;color:#FAF7F2}
+.solo{align-content:start}
+.solo .item{grid-template-columns:1fr;gap:12px;padding:8px;text-align:center;justify-items:center}
+.solo .item .pic{width:100%;max-width:280px}
+.solo .item .txt{justify-items:center}
+.solo .item b{font-family:var(--sat-font-display);font-size:1.25rem;font-weight:var(--sat-font-display-weight)}
+.slide img[src="prewed.jpg"]{object-position:50% 40%}
 .item .txt{display:grid;gap:2px}.item small{color:var(--sat-muted)}
 .item[aria-pressed=true]{background:var(--sat-accent-soft);box-shadow:0 8px 24px var(--sat-accent-soft)}
 /* bottom frame */
 .foot{margin:0;font-family:var(--sat-font-display);font-size:1.125rem;font-style:italic;color:var(--sat-muted);padding-bottom:8px}
-.view{animation:in .32s ease both}
+.view{animation:in .32s ease}
 @keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}</style>
 </head>
@@ -1023,16 +1045,16 @@ img[src="prewed.jpg"]{object-position:50% 46%}
 <section class="stage" aria-label="Now showing">
 <div class="window">
 <div id="vw" class="view"><div id="poster" class="poster" role="button" tabindex="0" aria-label="Play Trailer"><img src="https://i.ytimg.com/vi/GMczf6YXPsI/sddefault.jpg" data-fb="https://i.ytimg.com/vi/GMczf6YXPsI/hqdefault.jpg" alt=""><span class="play"></span></div></div>
-<div id="gw" class="view" hidden><div class="cf" tabindex="0" role="group" aria-roledescription="carousel" aria-label="Full day gallery. Drag, or use the arrow keys"><div class="slide" data-name="Highlights" data-href="https://eerik.pic-time.com/client/natalie--mike/gallery?s={%22blockId%22:%22gb_104657444%22,%22itemId%22:12074026555,%22fullScreen%22:false}"><img src="https://pictime2seaus1public-pub-dpgtauede2fua8dc.a02.azurefd.net/pictures/51/830/51830793/lgxlglf84dya5w6qs3/lowres/12074026555.jpg" alt="Highlights" draggable="false"><i class="shine"></i></div><div class="slide" data-name="Nat Prep" data-href="https://eerik.pic-time.com/client/natalie--mike/gallery?s={%22blockId%22:%22gb_106199779%22,%22itemId%22:12074025394,%22fullScreen%22:true}"><img src="https://pictime2seaus1public-pub-dpgtauede2fua8dc.a02.azurefd.net/pictures/51/830/51830793/lgxlglf84dya5w6qs3/lowres/12074025394.jpg" alt="Nat Prep" draggable="false"><i class="shine"></i></div><div class="slide" data-name="Mike Prep" data-href="https://eerik.pic-time.com/client/natalie--mike/gallery?s={%22blockId%22:%22gb_106199785%22,%22itemId%22:12074026561,%22fullScreen%22:true}"><img src="https://pictime2seaus1public-pub-dpgtauede2fua8dc.a02.azurefd.net/pictures/51/830/51830793/lgxlglf84dya5w6qs3/lowres/12074026561.jpg" alt="Mike Prep" draggable="false"><i class="shine"></i></div><div class="slide" data-name="First Look" data-href="https://eerik.pic-time.com/client/natalie--mike/gallery?s={%22blockId%22:%22gb_106199792%22,%22itemId%22:12074027250,%22fullScreen%22:false}"><img src="https://pictime2seaus1public-pub-dpgtauede2fua8dc.a02.azurefd.net/pictures/51/830/51830793/lgxlglf84dya5w6qs3/lowres/12074027250.jpg" alt="First Look" draggable="false"><i class="shine"></i></div><div class="slide" data-name="Ceremony" data-href="https://eerik.pic-time.com/client/natalie--mike/gallery?s={%22blockId%22:%22gb_106296143%22,%22itemId%22:12083983033,%22fullScreen%22:true}"><img src="https://pictime2seaus1public-pub-dpgtauede2fua8dc.a02.azurefd.net/pictures/51/830/51830793/lgxlglf84dya5w6qs3/lowres/12083983033.jpg" alt="Ceremony" draggable="false"><i class="shine"></i></div><div class="slide" data-name="Tea Ceremony" data-href="https://eerik.pic-time.com/client/natalie--mike/gallery?s={%22blockId%22:%22gb_106700001%22,%22itemId%22:12126149727,%22fullScreen%22:true}"><img src="https://pictime2seaus1public-pub-dpgtauede2fua8dc.a02.azurefd.net/pictures/51/830/51830793/lgxlglf84dya5w6qs3/lowres/12126149727.jpg" alt="Tea Ceremony" draggable="false"><i class="shine"></i></div><div class="slide" data-name="Family Photos" data-href="https://eerik.pic-time.com/client/natalie--mike/gallery?s={%22blockId%22:%22gb_106199808%22,%22itemId%22:12074028319,%22fullScreen%22:false}"><img src="https://pictime2seaus1public-pub-dpgtauede2fua8dc.a02.azurefd.net/pictures/51/830/51830793/lgxlglf84dya5w6qs3/lowres/12074028319.jpg" alt="Family Photos" draggable="false"><i class="shine"></i></div><div class="slide" data-name="Portraits" data-href="https://eerik.pic-time.com/client/natalie--mike/gallery?s={%22blockId%22:%22gb_106199848%22,%22itemId%22:12074033084,%22fullScreen%22:true}"><img src="https://pictime2seaus1public-pub-dpgtauede2fua8dc.a02.azurefd.net/pictures/51/830/51830793/lgxlglf84dya5w6qs3/lowres/12074033084.jpg" alt="Portraits" draggable="false"><i class="shine"></i></div><div class="slide" data-name="Cocktail Hour" data-href="https://eerik.pic-time.com/client/natalie--mike/gallery?s={%22blockId%22:%22gb_106702418%22,%22itemId%22:12126420855,%22fullScreen%22:true}"><img src="https://pictime2seaus1public-pub-dpgtauede2fua8dc.a02.azurefd.net/pictures/51/830/51830793/lgxlglf84dya5w6qs3/lowres/12126420855.jpg" alt="Cocktail Hour" draggable="false"><i class="shine"></i></div><div class="slide" data-name="Reception" data-href="https://eerik.pic-time.com/client/natalie--mike/gallery?s={%22blockId%22:%22gb_106199888%22,%22itemId%22:12074035810,%22fullScreen%22:false}"><img src="https://pictime2seaus1public-pub-dpgtauede2fua8dc.a02.azurefd.net/pictures/51/830/51830793/lgxlglf84dya5w6qs3/lowres/12074035810.jpg" alt="Reception" draggable="false"><i class="shine"></i></div></div></div>
-<div id="pw" class="view pw" hidden><img src="prewed.jpg" alt="Pre-wedding shoot"><i class="shine"></i><a href="https://eerik.pic-time.com/-mikeandnat/gallery" target="_blank" rel="noopener" aria-label="Open the pre-wedding shoot"></a></div>
+<div id="gw" class="view" hidden><div class="cf" tabindex="0" role="group" aria-roledescription="carousel" aria-label="Full day gallery. Drag, or use the arrow keys"><div class="slide" data-name="Pre-Wedding Shoot" data-href="https://eerik.pic-time.com/-mikeandnat/gallery"><img src="prewed.jpg" alt="Pre-Wedding Shoot" draggable="false"><i class="shine"></i></div><div class="slide" data-name="Highlights" data-href="https://eerik.pic-time.com/client/natalie--mike/gallery?s={%22blockId%22:%22gb_104657444%22,%22itemId%22:12074026555,%22fullScreen%22:false}"><img src="https://pictime2seaus1public-pub-dpgtauede2fua8dc.a02.azurefd.net/pictures/51/830/51830793/lgxlglf84dya5w6qs3/lowres/12074026555.jpg" alt="Highlights" draggable="false"><i class="shine"></i></div><div class="slide" data-name="Nat Prep" data-href="https://eerik.pic-time.com/client/natalie--mike/gallery?s={%22blockId%22:%22gb_106199779%22,%22itemId%22:12074025394,%22fullScreen%22:true}"><img src="https://pictime2seaus1public-pub-dpgtauede2fua8dc.a02.azurefd.net/pictures/51/830/51830793/lgxlglf84dya5w6qs3/lowres/12074025394.jpg" alt="Nat Prep" draggable="false"><i class="shine"></i></div><div class="slide" data-name="Mike Prep" data-href="https://eerik.pic-time.com/client/natalie--mike/gallery?s={%22blockId%22:%22gb_106199785%22,%22itemId%22:12074026561,%22fullScreen%22:true}"><img src="https://pictime2seaus1public-pub-dpgtauede2fua8dc.a02.azurefd.net/pictures/51/830/51830793/lgxlglf84dya5w6qs3/lowres/12074026561.jpg" alt="Mike Prep" draggable="false"><i class="shine"></i></div><div class="slide" data-name="First Look" data-href="https://eerik.pic-time.com/client/natalie--mike/gallery?s={%22blockId%22:%22gb_106199792%22,%22itemId%22:12074027250,%22fullScreen%22:false}"><img src="https://pictime2seaus1public-pub-dpgtauede2fua8dc.a02.azurefd.net/pictures/51/830/51830793/lgxlglf84dya5w6qs3/lowres/12074027250.jpg" alt="First Look" draggable="false"><i class="shine"></i></div><div class="slide" data-name="Ceremony" data-href="https://eerik.pic-time.com/client/natalie--mike/gallery?s={%22blockId%22:%22gb_106296143%22,%22itemId%22:12083983033,%22fullScreen%22:true}"><img src="https://pictime2seaus1public-pub-dpgtauede2fua8dc.a02.azurefd.net/pictures/51/830/51830793/lgxlglf84dya5w6qs3/lowres/12083983033.jpg" alt="Ceremony" draggable="false"><i class="shine"></i></div><div class="slide" data-name="Tea Ceremony" data-href="https://eerik.pic-time.com/client/natalie--mike/gallery?s={%22blockId%22:%22gb_106700001%22,%22itemId%22:12126149727,%22fullScreen%22:true}"><img src="https://pictime2seaus1public-pub-dpgtauede2fua8dc.a02.azurefd.net/pictures/51/830/51830793/lgxlglf84dya5w6qs3/lowres/12126149727.jpg" alt="Tea Ceremony" draggable="false"><i class="shine"></i></div><div class="slide" data-name="Family Photos" data-href="https://eerik.pic-time.com/client/natalie--mike/gallery?s={%22blockId%22:%22gb_106199808%22,%22itemId%22:12074028319,%22fullScreen%22:false}"><img src="https://pictime2seaus1public-pub-dpgtauede2fua8dc.a02.azurefd.net/pictures/51/830/51830793/lgxlglf84dya5w6qs3/lowres/12074028319.jpg" alt="Family Photos" draggable="false"><i class="shine"></i></div><div class="slide" data-name="Portraits" data-href="https://eerik.pic-time.com/client/natalie--mike/gallery?s={%22blockId%22:%22gb_106199848%22,%22itemId%22:12074033084,%22fullScreen%22:true}"><img src="https://pictime2seaus1public-pub-dpgtauede2fua8dc.a02.azurefd.net/pictures/51/830/51830793/lgxlglf84dya5w6qs3/lowres/12074033084.jpg" alt="Portraits" draggable="false"><i class="shine"></i></div><div class="slide" data-name="Cocktail Hour" data-href="https://eerik.pic-time.com/client/natalie--mike/gallery?s={%22blockId%22:%22gb_106702418%22,%22itemId%22:12126420855,%22fullScreen%22:true}"><img src="https://pictime2seaus1public-pub-dpgtauede2fua8dc.a02.azurefd.net/pictures/51/830/51830793/lgxlglf84dya5w6qs3/lowres/12126420855.jpg" alt="Cocktail Hour" draggable="false"><i class="shine"></i></div><div class="slide" data-name="Reception" data-href="https://eerik.pic-time.com/client/natalie--mike/gallery?s={%22blockId%22:%22gb_106199888%22,%22itemId%22:12074035810,%22fullScreen%22:false}"><img src="https://pictime2seaus1public-pub-dpgtauede2fua8dc.a02.azurefd.net/pictures/51/830/51830793/lgxlglf84dya5w6qs3/lowres/12074035810.jpg" alt="Reception" draggable="false"><i class="shine"></i></div></div></div>
+<a id="mw" class="view mw" hidden href="#" target="_blank" rel="noopener"><span class="big"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></svg></span><i class="shine"></i></a>
 </div>
 <div class="info" aria-live="polite"><div class="t" id="ttl">Trailer</div><div class="s" id="sub">Ring &amp; Veil · 1:30</div>
-<div class="tl" style="visibility:hidden"><div class="rail"></div><div class="ticks"><i style="left:0%"></i><i style="left:11.11111111111111%"></i><i style="left:22.22222222222222%"></i><i style="left:33.33333333333333%"></i><i style="left:44.44444444444444%"></i><i style="left:55.55555555555556%"></i><i style="left:66.66666666666666%"></i><i style="left:77.77777777777779%"></i><i style="left:88.88888888888889%"></i><i style="left:100%"></i></div><input id="range" type="range" min="0" max="9" step="0.01" value="0" aria-label="Timeline through the day"></div></div>
+<div class="tl" style="visibility:hidden"><div class="rail"></div><div class="ticks"><i style="left:0%" title="Pre-Wedding Shoot"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l1.5-2.5h7L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.5"/></svg></i><i style="left:10%" title="Highlights"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg></i><i style="left:20%" title="Nat Prep"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z"/></svg></i><i style="left:30%" title="Mike Prep"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7l7 5-7 5zM21 7l-7 5 7 5z"/><rect x="10" y="10" width="4" height="4" rx="1"/></svg></i><i style="left:40%" title="First Look"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></i><i style="left:50%" title="Ceremony"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="14" r="5"/><circle cx="15" cy="14" r="5"/><path d="M10.5 6.5L12 4l1.5 2.5"/></svg></i><i style="left:60%" title="Tea Ceremony"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9h12v5a5 5 0 0 1-5 5h-2a5 5 0 0 1-5-5zM17 10h2a2 2 0 0 1 0 4h-2M8 3v3M12 3v3"/></svg></i><i style="left:70%" title="Family Photos"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-4 3-6 6-6s6 2 6 6M15 14c3 0 6 1.5 6 5"/></svg></i><i style="left:80%" title="Portraits"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.5 3.5-7 8-7s8 2.5 8 7"/></svg></i><i style="left:90%" title="Cocktail Hour"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16l-8 9zM12 13v7M8 20h8"/></svg></i><i style="left:100%" title="Reception"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3v8M4 3v5a3 3 0 0 0 6 0V3M7 11v10M17 21V3c-3 2-3 7-3 9h3"/></svg></i></div><input id="range" type="range" min="0" max="10" step="0.01" value="0" aria-label="Timeline through the day"></div></div>
 </section>
 <section class="dock" aria-label="Choose what to show">
-<nav class="tabs" role="tablist"><button role="tab" aria-selected="true" aria-label="Films"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 9.5v5l4.5-2.5z"/></svg><span>Films</span></button><button role="tab" aria-selected="false" aria-label="First Dance"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></svg><span>First Dance</span></button><button role="tab" aria-selected="false" aria-label="Photos"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10.5" r="1.5"/><path d="M3 17l5-4.5 4 3.5 3-2.5 6 4"/></svg><span>Photos</span></button></nav>
+<nav class="tabs" role="tablist"><button role="tab" aria-selected="true" aria-label="Films"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 9.5v5l4.5-2.5z"/></svg><span>Films</span></button><button role="tab" aria-selected="false" aria-label="First Dance"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7.5-4.6-7.5-10.2A4.2 4.2 0 0 1 12 7.4a4.2 4.2 0 0 1 7.5 2.4C19.5 15.4 12 20 12 20z"/></svg><span>First Dance</span></button><button role="tab" aria-selected="false" aria-label="Music"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></svg><span>Music</span></button><button role="tab" aria-selected="false" aria-label="Photos"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10.5" r="1.5"/><path d="M3 17l5-4.5 4 3.5 3-2.5 6 4"/></svg><span>Photos</span></button></nav>
 <div class="lists"><p class="msg">Thank you for blessing our union with your presence, your love, and your generosity. We've compiled our media here to share with you - enjoy!</p>
-<div class="panel" id="films"><button class="item" data-key="GMczf6YXPsI" data-title="Trailer" data-sub="Ring &amp; Veil · 1:30" aria-pressed="true"><span class="pic"><img src="https://i.ytimg.com/vi/GMczf6YXPsI/sddefault.jpg" data-fb="https://i.ytimg.com/vi/GMczf6YXPsI/hqdefault.jpg" alt="" loading="lazy"></span><span class="txt"><b>Trailer</b><small>Ring &amp; Veil · 1:30</small></span></button><button class="item" data-key="k8CNH4mjQ7E" data-title="Highlight Reel" data-sub="Ring &amp; Veil · 7:03" aria-pressed="false"><span class="pic"><img src="https://i.ytimg.com/vi/k8CNH4mjQ7E/sddefault.jpg" data-fb="https://i.ytimg.com/vi/k8CNH4mjQ7E/hqdefault.jpg" alt="" loading="lazy"></span><span class="txt"><b>Highlight Reel</b><small>Ring &amp; Veil · 7:03</small></span></button><button class="item" data-key="zZOh8uowinY" data-title="Ceremony Snapshot" data-sub="Honey Events · 0:53" data-tall="1" aria-pressed="false"><span class="pic"><img src="https://i.ytimg.com/vi/zZOh8uowinY/sddefault.jpg" data-fb="https://i.ytimg.com/vi/zZOh8uowinY/hqdefault.jpg" alt="" loading="lazy"></span><span class="txt"><b>Ceremony Snapshot</b><small>Honey Events · 0:53</small></span></button><button class="item" data-key="eCn6P3f-PAw" data-title="Documentary" data-sub="Ring &amp; Veil · 1:33:34" aria-pressed="false"><span class="pic"><img src="https://i.ytimg.com/vi/eCn6P3f-PAw/sddefault.jpg" data-fb="https://i.ytimg.com/vi/eCn6P3f-PAw/hqdefault.jpg" alt="" loading="lazy"></span><span class="txt"><b>Documentary</b><small>Ring &amp; Veil · 1:33:34</small></span></button></div><div class="panel" id="dance" hidden><button class="item" data-key="t4Q_RxxjomA" data-title="Official" data-sub="Ring &amp; Veil · 2:23" aria-pressed="false"><span class="pic"><img src="https://i.ytimg.com/vi/t4Q_RxxjomA/sddefault.jpg" data-fb="https://i.ytimg.com/vi/t4Q_RxxjomA/hqdefault.jpg" alt="" loading="lazy"></span><span class="txt"><b>Official</b><small>Ring &amp; Veil · 2:23</small></span></button><button class="item" data-key="5jdLYxGnKfY" data-title="Guestcam" data-sub="Lauren &quot;Bobo&quot; Ng · 2:18" data-tall="1" aria-pressed="false"><span class="pic"><img src="https://i.ytimg.com/vi/5jdLYxGnKfY/sddefault.jpg" data-fb="https://i.ytimg.com/vi/5jdLYxGnKfY/hqdefault.jpg" alt="" loading="lazy"></span><span class="txt"><b>Guestcam</b><small>Lauren &quot;Bobo&quot; Ng · 2:18</small></span></button></div><div class="panel" id="photos" hidden><button class="item" data-key="gallery" data-title="Full Day Gallery" data-sub="Eerik Sandstrom · 10 moments" aria-pressed="false"><span class="pic"><img src="https://pictime2seaus1public-pub-dpgtauede2fua8dc.a02.azurefd.net/pictures/51/830/51830793/homepage/homepage.jpg"  alt="" loading="lazy"></span><span class="txt"><b>Full Day Gallery</b><small>Eerik Sandstrom · 10 moments</small></span></button><button class="item" data-key="pre" data-title="Pre-Wedding Shoot" data-sub="Eerik Sandstrom" aria-pressed="false"><span class="pic"><img src="prewed.jpg"  alt="" loading="lazy"></span><span class="txt"><b>Pre-Wedding Shoot</b><small>Eerik Sandstrom</small></span></button></div></div>
+<div class="panel" id="films"><button class="item" data-key="GMczf6YXPsI" data-title="Trailer" data-sub="Ring &amp; Veil · 1:30" data-ar="1.7777777777777777" aria-pressed="true"><span class="pic"><img src="https://i.ytimg.com/vi/GMczf6YXPsI/sddefault.jpg" data-fb="https://i.ytimg.com/vi/GMczf6YXPsI/hqdefault.jpg" alt="" loading="lazy"></span><span class="txt"><b>Trailer</b><small>Ring &amp; Veil · 1:30</small></span></button><button class="item" data-key="k8CNH4mjQ7E" data-title="Highlight Reel" data-sub="Ring &amp; Veil · 7:03" data-ar="1.7777777777777777" aria-pressed="false"><span class="pic"><img src="https://i.ytimg.com/vi/k8CNH4mjQ7E/sddefault.jpg" data-fb="https://i.ytimg.com/vi/k8CNH4mjQ7E/hqdefault.jpg" alt="" loading="lazy"></span><span class="txt"><b>Highlight Reel</b><small>Ring &amp; Veil · 7:03</small></span></button><button class="item" data-key="zZOh8uowinY" data-title="Ceremony Snapshot" data-sub="Honey Events · 0:53" data-ar="0.5625" aria-pressed="false"><span class="pic"><img src="https://i.ytimg.com/vi/zZOh8uowinY/sddefault.jpg" data-fb="https://i.ytimg.com/vi/zZOh8uowinY/hqdefault.jpg" alt="" loading="lazy"></span><span class="txt"><b>Ceremony Snapshot</b><small>Honey Events · 0:53</small></span></button><button class="item" data-key="eCn6P3f-PAw" data-title="Documentary" data-sub="Ring &amp; Veil · 1:33:34" data-ar="1.7777777777777777" aria-pressed="false"><span class="pic"><img src="https://i.ytimg.com/vi/eCn6P3f-PAw/sddefault.jpg" data-fb="https://i.ytimg.com/vi/eCn6P3f-PAw/hqdefault.jpg" alt="" loading="lazy"></span><span class="txt"><b>Documentary</b><small>Ring &amp; Veil · 1:33:34</small></span></button></div><div class="panel" id="dance" hidden><button class="item" data-key="t4Q_RxxjomA" data-title="Official" data-sub="Ring &amp; Veil · 2:23" data-ar="1.7777777777777777" aria-pressed="false"><span class="pic"><img src="https://i.ytimg.com/vi/t4Q_RxxjomA/sddefault.jpg" data-fb="https://i.ytimg.com/vi/t4Q_RxxjomA/hqdefault.jpg" alt="" loading="lazy"></span><span class="txt"><b>Official</b><small>Ring &amp; Veil · 2:23</small></span></button><button class="item" data-key="5jdLYxGnKfY" data-title="Guestcam" data-sub="Lauren &quot;Bobo&quot; Ng · 2:18" data-ar="0.5625" data-baked="1" aria-pressed="false"><span class="pic"><img src="https://i.ytimg.com/vi/5jdLYxGnKfY/sddefault.jpg" data-fb="https://i.ytimg.com/vi/5jdLYxGnKfY/hqdefault.jpg" alt="" loading="lazy"></span><span class="txt"><b>Guestcam</b><small>Lauren &quot;Bobo&quot; Ng · 2:18</small></span></button></div><div class="panel" id="music" hidden><button class="item" data-key="sp1" data-title="Guest Arrival" data-sub="Spotify playlist" data-ar="0" data-href="https://open.spotify.com/playlist/21XpltrdlvlitrEeppLnHk?si=59d853967f4945cc" aria-pressed="false"><span class="pic ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></svg></span><span class="txt"><b>Guest Arrival</b><small>Spotify playlist</small></span></button><button class="item" data-key="sp2" data-title="First Dance" data-sub="Spotify track" data-ar="0" data-href="https://open.spotify.com/track/0GVuLQtPXFaL18ijEOqoAa?si=4c90f004ee66493f" aria-pressed="false"><span class="pic ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></svg></span><span class="txt"><b>First Dance</b><small>Spotify track</small></span></button><button class="item" data-key="sp3" data-title="Cocktail Hour" data-sub="Spotify playlist · Featured" data-ar="0" data-href="https://open.spotify.com/playlist/2Q8XcxCfbwrDZBprbneY4B?si=eaf584a2f6d34b8e" data-def="1" aria-pressed="false"><span class="pic ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></svg></span><span class="txt"><b>Cocktail Hour</b><small>Spotify playlist · Featured</small></span></button><button class="item" data-key="sp4" data-title="Dinner Reception" data-sub="Spotify playlist" data-ar="0" data-href="https://open.spotify.com/playlist/6Fal1SaesQLgsftSCvO3i6?si=86b48e4cdbef476f" aria-pressed="false"><span class="pic ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></svg></span><span class="txt"><b>Dinner Reception</b><small>Spotify playlist</small></span></button><button class="item" data-key="sp5" data-title="Dancefloor" data-sub="Spotify playlist" data-ar="0" data-href="https://open.spotify.com/playlist/2N1dYQCPuR88ZW5CfbqyHJ?si=e225974323c54e02" aria-pressed="false"><span class="pic ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></svg></span><span class="txt"><b>Dancefloor</b><small>Spotify playlist</small></span></button></div><div class="panel solo" id="photos" hidden><button class="item" data-key="gallery" data-title="Full Day Gallery" data-sub="Eerik Sandstrom · Pre-wedding to reception · 11 moments" data-ar="0" data-def="1" aria-pressed="false"><span class="pic"><img src="https://pictime2seaus1public-pub-dpgtauede2fua8dc.a02.azurefd.net/pictures/51/830/51830793/homepage/homepage.jpg"  alt="" loading="lazy"></span><span class="txt"><b>Full Day Gallery</b><small>Eerik Sandstrom · Pre-wedding to reception · 11 moments</small></span></button></div></div>
 </section>
 <p class="foot">With love, Michael &amp; Natalie</p>
 </div>
@@ -1040,13 +1062,14 @@ img[src="prewed.jpg"]{object-position:50% 46%}
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
-const win=$('.window'),vw=$('#vw'),gw=$('#gw'),pw=$('#pw'),poster=$('#poster'),ttl=$('#ttl'),sub=$('#sub'),tl=$('.tl'),range=$('#range');
-let vid='GMczf6YXPsI',vtitle='Trailer';
+const LAND=16/9;const win=$('.window'),vw=$('#vw'),gw=$('#gw'),mw=$('#mw'),poster=$('#poster'),ttl=$('#ttl'),sub=$('#sub'),tl=$('.tl'),range=$('#range');
+let vid='GMczf6YXPsI',vtitle='Trailer',curAr=LAND,curKey='GMczf6YXPsI',curBaked=false;
 /* tabs: icons only, the chosen one shows its title */
 $$('.tabs button').forEach((b,i)=>b.onclick=()=>{
   $$('.tabs button').forEach(x=>x.setAttribute('aria-selected',x===b));
   $$('.panel').forEach((p,n)=>p.hidden=n!==i);
   $('.lists').scrollTop=0;
+  const p=$$('.panel')[i];(p.querySelector('.item[aria-pressed=true]')||p.querySelector('.item[data-def]')||p.querySelector('.item')).click();
 });
 /* cover fallback */
 const fb=i=>{i.onerror=()=>{i.onerror=null;if(i.dataset.fb)i.src=i.dataset.fb};if(i.complete&&i.naturalWidth&&i.naturalWidth<=160&&i.dataset.fb)i.src=i.dataset.fb};
@@ -1056,8 +1079,19 @@ const ICO={play:'<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>',pause
 let fr=null,ps=-1,dur=0,cur=0,scrub=false,hideT=0,hs=0;
 const fmt=s=>{s=Math.max(0,Math.floor(s||0));const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return(h?h+':'+String(m).padStart(2,'0'):m)+':'+String(x).padStart(2,'0')};
 const cmd=(f,a)=>{try{fr&&fr.contentWindow.postMessage(JSON.stringify({event:'command',func:f,args:a||[]}),'*')}catch(e){}};
-const setPoster=(id,t)=>{vid=id;vtitle=t;fr=null;ps=-1;clearTimeout(hideT);clearInterval(hs);
-  poster.className='poster';poster.setAttribute('role','button');poster.setAttribute('tabindex','0');poster.setAttribute('aria-label','Play '+t);
+const FSI={on:'<svg class="st" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>',off:'<svg class="st" viewBox="0 0 24 24"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>'};
+const isFs=()=>poster.classList.contains('fs')||document.fullscreenElement===poster||document.webkitFullscreenElement===poster;
+const paintFs=()=>{const b=$('#fsb');if(!b)return;const f=isFs();b.innerHTML=f?FSI.off:FSI.on;b.setAttribute('aria-label',f?'Exit full screen':'Full screen')};
+const exitFs=()=>{try{if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});else if(document.webkitFullscreenElement)document.webkitExitFullscreen()}catch(e){}
+  poster.classList.remove('fs');try{screen.orientation&&screen.orientation.unlock()}catch(e){}paintFs()};
+const enterFs=async()=>{
+  try{if(poster.requestFullscreen)await poster.requestFullscreen({navigationUI:'hide'});else if(poster.webkitRequestFullscreen)poster.webkitRequestFullscreen();else poster.classList.add('fs')}catch(e){poster.classList.add('fs')}
+  try{await screen.orientation.lock(curAr>=1?'landscape':'portrait')}catch(e){}
+  paintFs()};
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement){poster.classList.remove('fs');try{screen.orientation&&screen.orientation.unlock()}catch(e){}}paintFs()});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&poster.classList.contains('fs'))exitFs()});
+const setPoster=(id,t,ar,bk)=>{vid=id;vtitle=t;if(ar)curAr=ar;curBaked=!!bk;fr=null;ps=-1;clearTimeout(hideT);clearInterval(hs);
+  poster.className='poster';poster.style.removeProperty('--a');poster.setAttribute('role','button');poster.setAttribute('tabindex','0');poster.setAttribute('aria-label','Play '+t);
   poster.innerHTML='<img alt="" data-fb="https://i.ytimg.com/vi/'+id+'/hqdefault.jpg" src="https://i.ytimg.com/vi/'+id+'/sddefault.jpg"><span class="play"></span>';fb(poster.firstChild)};
 const showCtl=()=>{const c=$('.ctl');if(!c)return;c.classList.remove('off');clearTimeout(hideT);if(ps===1)hideT=setTimeout(()=>c.classList.add('off'),2500)};
 const paint=()=>{const pp=$('#pp'),c=$('.ctl');if(!pp)return;pp.innerHTML=ps===1?ICO.pause:ICO.play;pp.setAttribute('aria-label',ps===1?'Pause':'Play');
@@ -1065,12 +1099,14 @@ const paint=()=>{const pp=$('#pp'),c=$('.ctl');if(!pp)return;pp.innerHTML=ps===1
   if(ps!==1){clearTimeout(hideT);c.classList.remove('off')}};
 const play=()=>{if(poster.className!=='poster')return;poster.className='yt';poster.removeAttribute('role');poster.removeAttribute('tabindex');poster.removeAttribute('aria-label');
   const o=location.protocol.startsWith('http')?'&origin='+encodeURIComponent(location.origin):'';
-  poster.innerHTML='<iframe title="'+vtitle+'" src="https://www.youtube-nocookie.com/embed/'+vid+'?autoplay=1&controls=0&rel=0&playsinline=1&iv_load_policy=3&cc_load_policy=0&disablekb=1&fs=0&modestbranding=1&enablejsapi=1'+o+'" allow="autoplay; encrypted-media; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin"></iframe>'+
-   '<div class="shield" id="shield"></div><div class="ctl"><button id="pp" type="button" aria-label="Pause"></button><input id="seek" type="range" min="0" max="1000" value="0" aria-label="Seek"><span id="tm">0:00 / 0:00</span></div>';
+  if(curBaked)poster.classList.add('baked');poster.style.setProperty('--a',curAr);
+  poster.innerHTML='<div class="vbox"><iframe title="'+vtitle+'" src="https://www.youtube-nocookie.com/embed/'+vid+'?autoplay=1&controls=0&rel=0&playsinline=1&iv_load_policy=3&cc_load_policy=0&disablekb=1&fs=0&modestbranding=1&enablejsapi=1'+o+'" allow="autoplay; encrypted-media; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin"></iframe></div>'+
+   '<div class="shield" id="shield"></div><div class="ctl"><button id="pp" type="button" aria-label="Pause"></button><input id="seek" type="range" min="0" max="1000" value="0" aria-label="Seek"><span id="tm">0:00 / 0:00</span><button id="fsb" type="button" aria-label="Full screen"></button></div>';
   fr=poster.querySelector('iframe');ps=3;cur=0;dur=0;paint();
   const hello=()=>{try{fr.contentWindow.postMessage(JSON.stringify({event:'listening',id:1,channel:'widget'}),'*')}catch(e){}};
   fr.addEventListener('load',()=>{hello();setTimeout(hello,600);setTimeout(hello,1500)});
   clearInterval(hs);hs=setInterval(()=>{if(fr&&ps===1)cmd('getCurrentTime')},0);clearInterval(hs);
+  $('#fsb').onclick=e=>{e.stopPropagation();isFs()?exitFs():enterFs()};paintFs();
   $('#pp').onclick=e=>{e.stopPropagation();ps===1?cmd('pauseVideo'):cmd('playVideo');showCtl()};
   $('#shield').onclick=()=>{ps===1?cmd('pauseVideo'):cmd('playVideo');showCtl()};
   $('.ctl').onpointerdown=e=>e.stopPropagation();
@@ -1084,11 +1120,11 @@ addEventListener('message',ev=>{
   if(d.event==='initialDelivery'||d.event==='onReady'){cmd('unloadModule',['captions']);cmd('unloadModule',['cc'])}
   const i=d.info;if(d.event==='infoDelivery'&&i){
     if(i.duration)dur=i.duration;if(i.currentTime!=null&&!scrub)cur=i.currentTime;
-    if(i.playerState!=null&&i.playerState!==ps){ps=i.playerState;if(ps===1){cmd('unloadModule',['captions']);showCtl()}if(ps===0){setPoster(vid,vtitle);return}}
+    if(i.playerState!=null&&i.playerState!==ps){ps=i.playerState;if(ps===1){cmd('unloadModule',['captions']);showCtl()}if(ps===0){exitFs();setPoster(vid,vtitle,0,curBaked);return}}
     paint()}
 });
 /* coverflow carousel: drag, magnetic centre, velocity skew, loops */
-const cf=$('.cf'),slides=$$('.slide'),N=slides.length;
+const cf=$('.cf'),slides=$$('.slide'),N=slides.length,tks=$$('.ticks i');
 let pos=0,target=0,vel=0,dragging=false,raf=0,lastT=0,moved=0,startX=0,startPos=0,lastX=0,lastMove=0,downSlide=null;
 const wrap=(x,n)=>((x%n)+n)%n;
 const idx=()=>Math.round(wrap(pos,N))%N;
@@ -1103,6 +1139,7 @@ function layout(){
     s.style.pointerEvents=a>2.2?'none':'auto';
     s.classList.toggle('mid',i===mid);
   });
+  tks.forEach((t,i)=>t.classList.toggle('on',i===mid));
   range.value=Math.min(wrap(pos,N),N-1);
   if(!gw.hidden){ttl.textContent=slides[mid].dataset.name;sub.textContent='Full Day Gallery · '+(mid+1)+' of '+N}
 }
@@ -1134,13 +1171,16 @@ range.addEventListener('change',()=>{dragging=false;goTo(Math.round(pos))});
 range.addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();goTo(Math.round(pos)+(e.key==='ArrowRight'?1:-1))}});
 /* spotlight switching: a click only chooses; the window starts the video */
 $$('.item').forEach(b=>b.onclick=()=>{
-  const key=b.dataset.key,show=key==='gallery'?gw:key==='pre'?pw:vw;
+  const key=b.dataset.key;if(key===curKey&&b.getAttribute('aria-pressed')==='true')return;curKey=key;exitFs();
+  const sp=key.startsWith('sp'),show=key==='gallery'?gw:sp?mw:vw,ar=+b.dataset.ar||LAND;
   $$('.item').forEach(x=>x.setAttribute('aria-pressed',x===b));
-  win.classList.toggle('tall',b.dataset.tall==='1');
-  [vw,gw,pw].forEach(v=>v.hidden=v!==show);
+  win.classList.toggle('tall',ar<1);if(ar<1)win.style.setProperty('--r',ar);else win.style.removeProperty('--r');
+  [vw,gw,mw].forEach(v=>v.hidden=v!==show);
   tl.style.visibility=show===gw?'visible':'hidden';
-  if(show===vw){setPoster(key,b.dataset.title);ttl.textContent=b.dataset.title;sub.textContent=b.dataset.sub}
-  else{poster.innerHTML='';fr=null;ps=-1;if(show===pw){ttl.textContent=b.dataset.title;sub.textContent=b.dataset.sub}else{requestAnimationFrame(layout)}}
+  if(show===vw){setPoster(key,b.dataset.title,ar,b.dataset.baked);ttl.textContent=b.dataset.title;sub.textContent=b.dataset.sub}
+  else{poster.innerHTML='';fr=null;ps=-1;
+    if(show===mw){mw.href=b.dataset.href;mw.setAttribute('aria-label','Open '+b.dataset.title+' on Spotify');ttl.textContent=b.dataset.title;sub.textContent=b.dataset.sub.split(' · ')[0]+' · opens in Spotify'}
+    else requestAnimationFrame(layout)}
 });
 addEventListener('resize',layout);
 requestAnimationFrame(layout);

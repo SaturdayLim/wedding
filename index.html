@@ -5,6 +5,7 @@
 <script>if(location.hostname.endsWith('.workers.dev'))location.replace('https://saturdaylim.github.io/wedding/')</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
+<link rel="icon" type="image/png" href="logo.png">
 <title>Michael & Natalie, With Gratitude</title>
 <script>try{var t=localStorage.getItem('sat-theme');if(t!=='light'&&t!=='dark')t=matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
 <style data-sat-inline="tokens.css">
@@ -909,12 +910,12 @@ body.sat{margin:0;min-height:100dvh;overflow:hidden}
 [hidden]{display:none!important}
 button{font:inherit;color:var(--sat-text);background:none;border:0;cursor:pointer}
 /* top frame */
-.top{display:grid;grid-template-columns:64px 1fr 64px;align-items:center}
+.top{display:grid;grid-template-columns:88px 1fr 88px;align-items:center}
 .top h1{margin:0;font-size:clamp(1.5rem,6vw,2rem);line-height:1.1}
 .top .date{margin:0;font-size:.8125rem;color:var(--sat-muted)}
-.home{display:grid;place-items:center;width:48px;height:48px;border-radius:8px;color:var(--sat-mark);transition:transform .2s,background .2s}
+.home{display:grid;place-items:center start;width:88px;height:48px;border-radius:8px;color:var(--sat-mark);transition:transform .2s,background .2s}
 .home:hover{background:var(--sat-hover)}.home:active{transform:scale(.92)}
-.home svg{width:36px;height:36px;display:block}
+.home img{width:80px;height:auto;display:block}
 .sw{justify-self:end;display:grid;place-items:center;width:64px;height:48px;padding:0;-webkit-tap-highlight-color:transparent}
 .sw svg{display:block;overflow:visible}
 .sw:focus-visible{outline:2px solid var(--sat-focus);outline-offset:2px;border-radius:24px}
@@ -1058,7 +1059,7 @@ button{font:inherit;color:var(--sat-text);background:none;border:0;cursor:pointe
 <body class="sat">
 <div class="app">
 <header class="top">
-<a class="home" href="https://saturdaylim.github.io/saturday-services/" aria-label="Saturday Services home" title="Home"><svg class="" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="M&amp;N"><path d="M17.75 19.59A11.5 11.5 0 0 1 33.9 5.35M38.65 10.1A11.5 11.5 0 0 1 19.3 22.4"/><path d="M9.35 37.9A11.5 11.5 0 0 1 28.7 25.6M30.25 28.41A11.5 11.5 0 0 1 14.1 42.65"/></svg></a>
+<a class="home" href="https://saturdaylim.github.io/saturday-services/" aria-label="Saturday Services home" title="Home"><img src="logo.png" alt=""></a>
 <div><h1 class="sat-h1">With Gratitude</h1><p class="date">1 May 2026</p></div>
 <button id="sw" class="sw" type="button" role="switch" aria-checked="false" aria-label="Dark mode" title="Light / dark">
 <svg viewBox="0 0 236 118" width="64" height="32" aria-hidden="true">

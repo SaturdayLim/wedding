@@ -910,12 +910,12 @@ body.sat{margin:0;min-height:100dvh;overflow:hidden}
 [hidden]{display:none!important}
 button{font:inherit;color:var(--sat-text);background:none;border:0;cursor:pointer}
 /* top frame */
-.top{display:grid;grid-template-columns:88px 1fr 88px;align-items:center}
+.top{display:grid;grid-template-columns:64px 1fr 64px;align-items:center}
 .top h1{margin:0;font-size:clamp(1.5rem,6vw,2rem);line-height:1.1}
 .top .date{margin:0;font-size:.8125rem;color:var(--sat-muted)}
-.home{display:grid;place-items:center start;width:88px;height:48px;border-radius:8px;color:var(--sat-mark);transition:transform .2s,background .2s}
+.home{display:grid;place-items:center start;width:64px;height:48px;border-radius:8px;color:var(--sat-mark);transition:transform .2s,background .2s}
 .home:hover{background:var(--sat-hover)}.home:active{transform:scale(.92)}
-.home img{width:80px;height:auto;display:block}
+.home img{width:56px;height:auto;display:block}
 .sw{justify-self:end;display:grid;place-items:center;width:64px;height:48px;padding:0;-webkit-tap-highlight-color:transparent}
 .sw svg{display:block;overflow:visible}
 .sw:focus-visible{outline:2px solid var(--sat-focus);outline-offset:2px;border-radius:24px}
@@ -1054,6 +1054,7 @@ button{font:inherit;color:var(--sat-text);background:none;border:0;cursor:pointe
 .galmode .stage{align-content:center}
 .galmode .lists{display:none}
 .galmode .dock{grid-template-rows:auto;align-self:end}
+@media (max-height:760px){.galmode .msg,.galmode .date{display:none}.window.gal{--h:clamp(160px,calc(100dvh - 400px),480px)}}
 .cf:focus-visible{outline:2px solid var(--sat-focus);outline-offset:-4px}
 .lists{padding:8px 8px 0}
 .node:not(.on) .car{display:none}

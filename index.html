@@ -1281,7 +1281,7 @@ $$('.item').forEach(b=>b.onclick=()=>{
 /* tabs: icons only, the chosen one shows its title */
 const tabBtns=$$('.tabs button'),panels=$$('.panel');
 tabBtns.forEach((b,i)=>b.onclick=()=>{
-  tabBtns.forEach(x=>x.setAttribute('aria-selected',x===b));panels.forEach((p,n)=>p.hidden=n!==i);$('.lists').scrollTop=0;setTimeout(chkEnd,60);
+  tabBtns.forEach(x=>x.setAttribute('aria-selected',x===b));panels.forEach((p,n)=>p.hidden=n!==i);$('.lists').scrollTop=0;push=false;setTimeout(chkEnd,60);
   const id=panels[i].id;
   if(id==='music')selectPl(curPl<0?DEFPL:curPl);
   else if(id==='photos')showSet(curSet<0?0:curSet);
@@ -1294,14 +1294,18 @@ addEventListener('keydown',e=>{
   const bs=[...p.querySelectorAll('.hd,.item')];if(!bs.length)return;
   let cur=bs.findIndex(b=>b.getAttribute('aria-pressed')==='true'||(b.closest('.node')&&b.closest('.node').classList.contains('on')));
   const nx=clamp((cur<0?0:cur+(e.key==='ArrowDown'?1:-1)),0,bs.length-1);
-  e.preventDefault();if(nx===cur)return;
+  e.preventDefault();if(nx===cur){if(e.key==='ArrowDown'){push=true;chkEnd()}return}push=false;
   bs[nx].click();bs[nx].focus({preventScroll:true});bs[nx].scrollIntoView({block:'nearest',behavior:'smooth'})});
 /* closing note appears once the content is scrolled to its end (a short list is already at its end) */
-const endEl=$('#end'),lists=$('.lists');
+let push=false;const endEl=$('#end'),lists=$('.lists');
 const chkEnd=()=>{const de=document.scrollingElement;
   const a=lists.scrollHeight-lists.clientHeight<=4||lists.scrollTop+lists.clientHeight>=lists.scrollHeight-4;
   const b=de.scrollHeight-innerHeight<=4||innerHeight+de.scrollTop>=de.scrollHeight-4;
-  endEl.classList.toggle('off',!(a&&b))};
+  const ov=lists.scrollHeight-lists.clientHeight>4||de.scrollHeight-innerHeight>4;
+  endEl.classList.toggle('off',!(a&&b&&(ov||push)))};
+addEventListener('wheel',e=>{if(e.deltaY!==0){push=e.deltaY>0;chkEnd()}},{passive:true});
+let ty=0;addEventListener('touchstart',e=>{ty=e.touches[0].clientY},{passive:true});addEventListener('touchmove',e=>{const d=e.touches[0].clientY-ty;if(Math.abs(d)>12){push=d<0;chkEnd()}},{passive:true});
+addEventListener('keydown',e=>{if(e.key==='End'||e.key==='PageDown'){push=true;chkEnd()}});
 lists.addEventListener('scroll',chkEnd,{passive:true});addEventListener('scroll',chkEnd,{passive:true});addEventListener('resize',chkEnd);
 new ResizeObserver(chkEnd).observe(lists);chkEnd();setTimeout(chkEnd,600);
 /* theme: a liquid switch, light or dark only */
